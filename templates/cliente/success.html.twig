@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Cliente registrado - QR generado{% endblock %}
+
+{% block body %}
+    <h1>Cliente registrado exitosamente</h1>
+    <p><strong>Nombre:</strong> {{ cliente.nombre }} {{ cliente.apellido }}</p>
+    <p><strong>Cédula:</strong> {{ cliente.cedula }}</p>
+    <p><strong>Correo:</strong> {{ cliente.correo }}</p>
+    <p><strong>Teléfono:</strong> {{ cliente.telefono }}</p>
+    
+    <div class="text-center my-4">
+        <h4>Código QR para marcar asistencia:</h4>
+        <img src="{{ path('cliente_qr_image', {id: cliente.id}) }}" alt="QR Code" class="img-fluid border p-2 bg-white" style="max-width: 250px;">
+        <p class="mt-2">Este QR permite marcar entrada y salida.</p>
+    </div>
+    
+    <a href="{{ path('cliente_nuevo') }}" class="btn btn-primary">Registrar otro cliente</a>
+    <a href="{{ path('asistencia_scanner') }}" class="btn btn-secondary">Ir al escáner de asistencia</a>
+{% endblock %}

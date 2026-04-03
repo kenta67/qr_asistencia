@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Marcar asistencia - Escáner QR{% endblock %}
+
+{% block body %}
+    <h1>Marcar entrada / salida</h1>
+    <div id="qr-reader" style="width: 100%; max-width: 500px; margin: 0 auto;"></div>
+    <div id="resultado" class="alert alert-info mt-3 text-center" style="display: none;"></div>
+    <div class="text-center mt-3">
+        <a href="{{ path('cliente_nuevo') }}" class="btn btn-outline-primary">Registrar cliente</a>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+    const html5QrCode = new Html5Qrcode("qr-reader");
+    const qrConfig = { fps: 10, qrbox: { width: 250, height: 250 } };
+    
+    function onScanSuccess(decodedText, decodedResult) {
+        html5QrCode.stop().then(() => {
+            // Extraer token de la URL o directamente si el QR solo contiene token
+            let token = null;
+            try {
+                const url = new URL(decodedText);
+                token = url.searchParams.get('token');
+            } catch(e) {
+                token = decodedText; // Si solo es el token
+            }
+            
+            if (!token) {
+                mostrarMensaje('QR inválido: no se encontró token', 'danger');
+                reiniciarScanner();
+                return;
+            }
+            
+            fetch('/asistencia/registrar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ token: token })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    mostrarMensaje(data.error, 'danger');
+                } else {
+                    mostrarMensaje(data.mensaje, 'success');
+                }
+                reiniciarScanner();
+            })
+            .catch(err => {
+                mostrarMensaje('Error de conexión', 'danger');
+                reiniciarScanner();
+            });
+        }).catch(err => {
+            console.error("Error al detener scanner", err);
+            reiniciarScanner();
+        });
+    }
+    
+    function mostrarMensaje(texto, tipo) {
+        const div = document.getElementById('resultado');
+        div.textContent = texto;
+        div.className = `alert alert-${tipo} mt-3 text-center`;
+        div.style.display = 'block';
+        setTimeout(() => {
+            div.style.display = 'none';
+        }, 5000);
+    }
+    
+    function reiniciarScanner() {
+        setTimeout(() => {
+            html5QrCode.start({ facingMode: "environment" }, qrConfig, onScanSuccess)
+                .catch(err => mostrarMensaje("Error al reiniciar la cámara", "danger"));
+        }, 2000);
+    }
+    
+    html5QrCode.start({ facingMode: "environment" }, qrConfig, onScanSuccess)
+        .catch(err => mostrarMensaje("Error al acceder a la cámara: " + err, "danger"));
+</script>
+{% endblock %}

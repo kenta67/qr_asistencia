@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Registrar nuevo cliente{% endblock %}
+
+{% block body %}
+    <h1>Registrar nuevo cliente</h1>
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button type="submit" class="btn btn-primary mt-3">Guardar y generar QR</button>
+    {{ form_end(form) }}
+    <a href="{{ path('asistencia_scanner') }}" class="btn btn-secondary mt-3">Ir al escáner de asistencia</a>
+{% endblock %}

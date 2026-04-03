@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+{% block title %}Inicio{% endblock %}
+{% block body %}
+    <h1>Sistema QR Asistencia</h1>
+    <p class="lead mb-4">Elige una opción:</p>
+    <div class="d-grid gap-3">
+        <a class="btn btn-primary btn-lg" href="{{ path('cliente_nuevo') }}">Registrar cliente (generar QR)</a>
+        <a class="btn btn-outline-primary btn-lg" href="{{ path('asistencia_scanner') }}">Escanear asistencia</a>
+    </div>
+{% endblock %}
